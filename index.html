@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Knowledge Drop - 3-Minute Learning Cards</title>
+    <meta name="description" content="Discover something new every day with our random 3-minute learning cards. Quick, engaging knowledge at your fingertips.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .border-gradient {
+            position: relative;
+        }
+
+        .border-gradient::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            padding: 1px;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            background: linear-gradient(225deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.2));
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .knowledge-card {
+            perspective: 1000px;
+            min-height: 500px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 500px;
+            text-align: left;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .knowledge-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            min-height: 500px;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideInUp 0.6s ease-out forwards;
+        }
+
+        .timer-progress {
+            transition: width 0.1s linear;
+        }
+
+        @media (max-width: 640px) {
+            .knowledge-card {
+                min-height: 450px;
+            }
+
+            .card-inner {
+                min-height: 450px;
+            }
+
+            .card-front, .card-back {
+                min-height: 450px;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased overflow-x-hidden text-white bg-black">
+
+    <!-- Background Effects -->
+    <div class="pointer-events-none fixed inset-0 -z-10">
+        <!-- Center glow -->
+        <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-[600px] sm:w-[900px] h-[600px] sm:h-[900px] rounded-full bg-[rgba(147,51,234,0.15)] blur-[120px] sm:blur-[180px]"></div>
+        </div>
+
+        <!-- Grid pattern -->
+        <div class="absolute inset-0 opacity-25" style="
+            --line: rgba(255,255,255,0.06);
+            --gap: 260px;
+            --thick: 1px;
+            background-image:
+                repeating-linear-gradient(45deg, var(--line) 0 var(--thick), transparent var(--thick) var(--gap)),
+                repeating-linear-gradient(135deg, var(--line) 0 var(--thick), transparent var(--thick) var(--gap)),
+                linear-gradient(to right, transparent calc(50% - var(--thick)/2), rgba(255,255,255,0.08) calc(50% - var(--thick)/2) calc(50% + var(--thick)/2), transparent calc(50% + var(--thick)/2));
+            background-size: 100% 100%, 100% 100%, var(--gap) 100%;
+            background-position: center, center, center;
+            background-repeat: no-repeat, no-repeat, repeat;">
+        </div>
+
+        <!-- Vignette -->
+        <div class="absolute inset-0 bg-[radial-gradient(60%_40%_at_50%_35%,transparent_0%,transparent_55%,rgba(0,0,0,0.7)_100%)]"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed z-50 bg-black/50 w-full border-[#ffffff]/10 border-b backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center font-bold text-xl">
+                    🧠
+                </div>
+                <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">Daily Knowledge Drop</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="text-xs sm:text-sm text-white/60">Learn something new in 3 minutes</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative max-w-5xl mx-auto px-4 pt-32 pb-20 sm:px-6 lg:px-8">
+
+        <!-- Hero Section -->
+        <div class="text-center mb-12 animate-in">
+            <div class="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70 shadow-sm backdrop-blur hover:bg-white/10 hover:border-white/20 transition-all duration-300 cursor-pointer mb-6">
+                <span>✨</span>
+                Quick knowledge in 3 minutes
+                <span>✨</span>
+            </div>
+
+            <h1 class="bg-clip-text text-4xl sm:text-5xl lg:text-6xl font-bold text-transparent bg-gradient-to-r from-white via-white to-white/60 mb-4">
+                Your Daily Knowledge Drop
+            </h1>
+
+            <p class="mx-auto max-w-2xl text-sm sm:text-base lg:text-lg text-white/70 mb-6">
+                Discover fascinating facts, learn new concepts, and expand your mind with curated 3-minute learning cards.
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 animate-in">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400" id="cardsViewed">0</div>
+                <div class="text-xs sm:text-sm text-white/60 mt-1">Cards Viewed</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">3</div>
+                <div class="text-xs sm:text-sm text-white/60 mt-1">Minutes Each</div>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">50+</div>
+                <div class="text-xs sm:text-sm text-white/60 mt-1">Topics</div>
+            </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="max-w-3xl mx-auto mb-6">
+            <div class="rounded-full bg-white/5 h-2 overflow-hidden border border-white/10">
+                <div id="timerBar" class="timer-progress h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-xs text-white/60">
+                <span>Reading Progress</span>
+                <span id="timeRemaining">3:00</span>
+            </div>
+        </div>
+
+        <!-- Knowledge Card -->
+        <div class="max-w-3xl mx-auto mb-8">
+            <div class="knowledge-card" id="knowledgeCard">
+                <div class="card-inner">
+                    <!-- Front of card -->
+                    <div class="card-front rounded-xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl">
+                        <div class="flex flex-col h-full">
+                            <div class="flex items-start justify-between mb-4">
+                                <span class="inline-flex items-center gap-2 text-xs bg-purple-500/20 text-purple-300 px-3 py-1.5 rounded-full border border-purple-500/30" id="categoryBadge">
+                                    🔬 Science
+                                </span>
+                                <span class="text-xs text-white/40" id="cardNumber">Card #1</span>
+                            </div>
+
+                            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-4" id="cardTitle">
+                                Loading amazing knowledge...
+                            </h2>
+
+                            <div class="flex-1 text-white/80 text-sm sm:text-base leading-relaxed space-y-3 overflow-y-auto" id="cardContent">
+                                <p>Click the button below to discover something new!</p>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-white/10">
+                                <div class="flex items-center justify-between text-xs text-white/50">
+                                    <span>💡 Did you know?</span>
+                                    <span>3 min read</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Back of card (Fun Fact) -->
+                    <div class="card-back rounded-xl border border-white/10 bg-gradient-to-br from-pink-500/10 to-purple-500/10 backdrop-blur-xl">
+                        <div class="flex flex-col justify-center items-center text-center h-full">
+                            <div class="text-6xl mb-6">🎯</div>
+                            <h3 class="text-2xl font-bold text-white mb-4">Fun Fact!</h3>
+                            <p class="text-white/80 text-base sm:text-lg leading-relaxed max-w-lg px-4" id="funFact">
+                                Click "Flip Back" to continue reading
+                            </p>
+                            <button onclick="flipCard()" class="mt-8 bg-white/10 hover:bg-white/20 text-white rounded-lg px-6 py-3 text-sm font-medium transition-all duration-200 border border-white/20">
+                                Flip Back
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 max-w-3xl mx-auto animate-in">
+            <button onclick="nextCard()" class="flex-1 group relative inline-flex shadow-[0_8px_16px_-4px_rgba(147,51,234,0.3)] hover:shadow-[0_12px_20px_-6px_rgba(147,51,234,0.5)] transition duration-300 ease-out transform-gpu hover:-translate-y-0.5 text-white rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 px-6 py-4 text-base font-medium justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+                Next Random Card
+            </button>
+
+            <button onclick="flipCard()" class="flex-1 transition duration-300 font-medium text-white/80 hover:text-white tracking-wide bg-white/5 border border-white/20 hover:border-white/40 rounded-lg px-6 py-4 backdrop-blur-xl hover:bg-white/10 text-base justify-center items-center gap-2 flex">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                </svg>
+                Flip for Fun Fact
+            </button>
+
+            <button onclick="startTimer()" class="transition duration-300 font-medium text-white/80 hover:text-white tracking-wide bg-white/5 border border-white/20 hover:border-white/40 rounded-lg px-6 py-4 backdrop-blur-xl hover:bg-white/10 text-base">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="mt-20">
+            <h3 class="text-2xl font-bold text-center text-white mb-8">Explore Topics</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <button onclick="filterCategory('science')" class="category-btn rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center cursor-pointer">
+                    <div class="text-3xl mb-2">🔬</div>
+                    <div class="text-sm text-white/80 font-medium">Science</div>
+                </button>
+                <button onclick="filterCategory('history')" class="category-btn rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center cursor-pointer">
+                    <div class="text-3xl mb-2">📜</div>
+                    <div class="text-sm text-white/80 font-medium">History</div>
+                </button>
+                <button onclick="filterCategory('technology')" class="category-btn rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center cursor-pointer">
+                    <div class="text-3xl mb-2">💻</div>
+                    <div class="text-sm text-white/80 font-medium">Technology</div>
+                </button>
+                <button onclick="filterCategory('nature')" class="category-btn rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center cursor-pointer">
+                    <div class="text-3xl mb-2">🌿</div>
+                    <div class="text-sm text-white/80 font-medium">Nature</div>
+                </button>
+                <button onclick="filterCategory('space')" class="category-btn rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl hover:bg-white/10 hover:border-white/20 transition-all duration-300 text-center cursor-pointer">
+                    <div class="text-3xl mb-2">🚀</div>
+                    <div class="text-sm text-white/80 font-medium">Space</div>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative border-t border-white/10 bg-black/50 backdrop-blur-md mt-20">
+        <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-lg">
+                    🧠
+                </div>
+                <span class="text-white font-semibold">Daily Knowledge Drop</span>
+            </div>
+            <p class="text-sm text-white/60">Learn something new every day • Expand your mind in 3 minutes</p>
+            <p class="text-xs text-white/40 mt-4">© 2025 Daily Knowledge Drop. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Knowledge Cards Database
+        const knowledgeCards = [
+            {
+                category: 'science',
+                emoji: '🔬',
+                title: 'The Incredible Octopus Brain',
+                content: `<p>Octopuses have nine brains! One central brain controls the nervous system, while eight smaller brains control each arm independently. This means each arm can taste, touch, and even make decisions on its own.</p>
+                <p>What's even more fascinating is that about 60% of an octopus's neurons are in its arms rather than its central brain. This distributed intelligence allows them to multitask incredibly well - one arm can be exploring a crevice while another is capturing prey.</p>
+                <p>Additionally, octopuses can change the color and texture of their skin in milliseconds using specialized cells called chromatophores, making them masters of camouflage.</p>`,
+                funFact: 'An octopus can fit through any opening larger than its beak - the only hard part of its body!'
+            },
+            {
+                category: 'history',
+                emoji: '📜',
+                title: 'The Great Library of Alexandria',
+                content: `<p>The Library of Alexandria was the largest and most significant library of the ancient world, housing somewhere between 40,000 to 400,000 scrolls at its peak.</p>
+                <p>Founded around 283 BCE, it wasn't just a library but a complete research institution with lecture halls, meeting rooms, and gardens. Scholars from all over the ancient world traveled there to study.</p>
+                <p>The library's destruction remains one of history's greatest losses. It likely burned down in several incidents over time rather than one catastrophic event, with the final destruction probably occurring in 270 CE during fighting between Romans and Palmyrene forces.</p>`,
+                funFact: 'Every ship that docked at Alexandria had to surrender their books to be copied for the library. The originals were kept, and copies returned!'
+            },
+            {
+                category: 'technology',
+                emoji: '💻',
+                title: 'The First Computer Bug',
+                content: `<p>The term "computer bug" has a literal origin. On September 9, 1947, engineers working on the Harvard Mark II computer found a moth trapped in a relay, causing a malfunction.</p>
+                <p>Grace Hopper, a pioneering computer scientist, taped the moth into the computer's logbook with the note "First actual case of bug being found." The logbook page is now in the Smithsonian Museum.</p>
+                <p>While the term "bug" was already used informally by engineers, this incident made it the standard terminology for computer glitches and errors that we still use today.</p>`,
+                funFact: 'Grace Hopper also invented the first compiler and helped develop COBOL, one of the first high-level programming languages!'
+            },
+            {
+                category: 'nature',
+                emoji: '🌿',
+                title: 'Trees Talk to Each Other',
+                content: `<p>Trees communicate through an underground network of fungi called the "Wood Wide Web" or mycorrhizal network. Through this network, trees can share nutrients, water, and even warning signals about insect attacks.</p>
+                <p>Mother trees (the oldest and largest trees) act as hubs in this network, nurturing younger trees by sharing excess carbon and nutrients. A single mother tree can be connected to hundreds of other trees.</p>
+                <p>When a tree is attacked by insects, it can send chemical signals through the network to warn neighboring trees, which then begin producing defensive enzymes to protect themselves before the insects arrive.</p>`,
+                funFact: 'Trees can recognize their own kin and will reduce competition by shrinking their root systems to make room for their offspring!'
+            },
+            {
+                category: 'space',
+                emoji: '🚀',
+                title: 'A Day on Venus',
+                content: `<p>Venus has an extremely slow rotation - it takes 243 Earth days to complete one rotation on its axis. However, it only takes 225 Earth days to orbit the Sun.</p>
+                <p>This means a day on Venus (sunrise to sunrise) is actually longer than its year! Even stranger, Venus rotates backwards compared to most planets, meaning the Sun rises in the west and sets in the east.</p>
+                <p>Venus is also the hottest planet in our solar system despite not being closest to the Sun. Its thick atmosphere creates a runaway greenhouse effect, with surface temperatures reaching 462°C (864°F) - hot enough to melt lead.</p>`,
+                funFact: 'The atmospheric pressure on Venus is 92 times that of Earth - equivalent to being 900 meters underwater!'
+            },
+            {
+                category: 'science',
+                emoji: '🔬',
+                title: 'Your Body Replaces Itself',
+                content: `<p>Your body is constantly replacing old cells with new ones. Different parts of your body regenerate at different rates - stomach lining every 2-9 days, skin every 2-4 weeks, and red blood cells every 4 months.</p>
+                <p>Surprisingly, most of your skeleton is replaced every 10 years. By the time you're an adult, you've gone through several complete sets of bones!</p>
+                <p>However, some cells last a lifetime. Most neurons in your cerebral cortex never regenerate, meaning the neurons you're using to read this are the same ones you were born with. Your eye lens cells are also never replaced.</p>`,
+                funFact: 'About 330 billion cells are replaced daily in your body - that\'s about 1% of all your cells!'
+            },
+            {
+                category: 'history',
+                emoji: '📜',
+                title: 'Cleopatra and the Pyramids',
+                content: `<p>Cleopatra lived closer in time to the first Moon landing than to the construction of the Great Pyramid of Giza. The pyramids were built around 2560 BCE, while Cleopatra lived from 69-30 BCE.</p>
+                <p>That means more time passed between the pyramid's construction and Cleopatra's reign (2,491 years) than between Cleopatra's reign and today (2,054 years).</p>
+                <p>This perspective helps us appreciate just how ancient the pyramids truly are. To Cleopatra, the Great Pyramid was already an ancient monument, as old to her as she is to us.</p>`,
+                funFact: 'The Great Pyramid was the tallest human-made structure in the world for 3,800 years, until the Lincoln Cathedral was completed in 1311 CE!'
+            },
+            {
+                category: 'technology',
+                emoji: '💻',
+                title: 'The Origin of the @ Symbol',
+                content: `<p>The @ symbol we use in email addresses dates back to at least the 1500s. Merchants used it as an abbreviation for "at the rate of" - for example, "10 apples @ $2 each."</p>
+                <p>Ray Tomlinson chose the @ symbol for email addresses in 1971 because it was on every keyboard but rarely used. He needed a symbol that would never appear in a person's name to separate the user from their computer.</p>
+                <p>The @ symbol has different names in different languages: "little monkey" in Polish, "little mouse" in Chinese, "snail" in Italian, and "monkey's tail" in Dutch!</p>`,
+                funFact: 'The first email ever sent in 1971 was between two computers sitting right next to each other!'
+            },
+            {
+                category: 'nature',
+                emoji: '🌿',
+                title: 'Honey Never Spoils',
+                content: `<p>Archaeologists have found pots of honey in ancient Egyptian tombs that are over 3,000 years old and still perfectly edible! Honey is the only food that doesn't spoil.</p>
+                <p>Honey's longevity comes from its unique chemical composition. It's extremely low in moisture and highly acidic, creating an environment where bacteria and microorganisms simply can't survive or grow.</p>
+                <p>When bees make honey, they fan it with their wings to evaporate moisture, then seal it with wax. The final product is so stable that it can last indefinitely when stored properly in an airtight container.</p>`,
+                funFact: 'A single bee produces only about 1/12 of a teaspoon of honey in its entire lifetime!'
+            },
+            {
+                category: 'space',
+                emoji: '🚀',
+                title: 'The Scale of the Universe',
+                content: `<p>If the Earth were the size of a basketball, the Moon would be the size of a tennis ball about 7 meters (23 feet) away. The Sun would be 3 kilometers (1.8 miles) away and as tall as a 40-story building!</p>
+                <p>The nearest star, Proxima Centauri, would be about 800,000 kilometers away at this scale - roughly twice the actual distance from the Earth to the Moon.</p>
+                <p>The scale of space is so vast that it takes light - traveling at 300,000 km per second - over 4 years to reach us from Proxima Centauri. The Andromeda Galaxy, our nearest major galaxy neighbor, is 2.5 million light-years away.</p>`,
+                funFact: 'There are more stars in the universe than grains of sand on all the beaches on Earth!'
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let cardsViewed = 0;
+        let timerInterval = null;
+        let timeElapsed = 0;
+        const READING_TIME = 180; // 3 minutes in seconds
+        let currentFilter = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRandomCard();
+        });
+
+        function loadRandomCard() {
+            let availableCards = currentFilter
+                ? knowledgeCards.filter(card => card.category === currentFilter)
+                : knowledgeCards;
+
+            if (availableCards.length === 0) {
+                availableCards = knowledgeCards;
+                currentFilter = null;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableCards.length);
+            const card = availableCards[randomIndex];
+
+            // Update card content
+            const categoryBadge = document.getElementById('categoryBadge');
+            const cardTitle = document.getElementById('cardTitle');
+            const cardContent = document.getElementById('cardContent');
+            const funFact = document.getElementById('funFact');
+            const cardNumber = document.getElementById('cardNumber');
+
+            if (categoryBadge) categoryBadge.innerHTML = `${card.emoji} ${capitalizeFirst(card.category)}`;
+            if (cardTitle) cardTitle.textContent = card.title;
+            if (cardContent) cardContent.innerHTML = card.content;
+            if (funFact) funFact.textContent = card.funFact;
+            if (cardNumber) cardNumber.textContent = `Card #${cardsViewed + 1}`;
+
+            // Reset flip state
+            const knowledgeCard = document.getElementById('knowledgeCard');
+            if (knowledgeCard) knowledgeCard.classList.remove('flipped');
+
+            // Reset timer
+            stopTimer();
+            timeElapsed = 0;
+            updateTimerDisplay();
+        }
+
+        function nextCard() {
+            cardsViewed++;
+            document.getElementById('cardsViewed').textContent = cardsViewed;
+            loadRandomCard();
+        }
+
+        function flipCard() {
+            document.getElementById('knowledgeCard').classList.toggle('flipped');
+        }
+
+        function startTimer() {
+            if (timerInterval) {
+                stopTimer();
+                return;
+            }
+
+            timerInterval = setInterval(() => {
+                timeElapsed++;
+                updateTimerDisplay();
+
+                if (timeElapsed >= READING_TIME) {
+                    stopTimer();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const progress = (timeElapsed / READING_TIME) * 100;
+            document.getElementById('timerBar').style.width = `${Math.min(progress, 100)}%`;
+
+            const remaining = READING_TIME - timeElapsed;
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            document.getElementById('timeRemaining').textContent =
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function filterCategory(category) {
+            currentFilter = currentFilter === category ? null : category;
+
+            // Update button states
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-purple-500');
+            });
+
+            if (currentFilter) {
+                event.currentTarget.classList.add('ring-2', 'ring-purple-500');
+            }
+
+            loadRandomCard();
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextCard();
+            } else if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.key === 't' || e.key === 'T') {
+                e.preventDefault();
+                startTimer();
+            }
+        });
+    </script>
+</body>
+</html>
